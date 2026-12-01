@@ -27,6 +27,20 @@ for mp in glob.glob(os.path.join(DBV, "*", "meta.json")):
     m = json.load(open(mp, encoding="utf-8")); s = m.get("sheet", {})
     URL_MAP[m.get("video_id")] = s.get("url") or s.get("x_url") or s.get("linkedin_url") or ""
 URL_MAP["novella"] = "https://x.com/maxekane/status/2054909691210178968"
+def link_for(vid):
+    """Source link for a video: meta.json URL if present, else reconstruct from a ref-* id
+    (so reclassified-from-ref Nen videos still get an 'original post' link)."""
+    u = URL_MAP.get(vid)
+    if u: return u
+    import re as _re
+    m = _re.match(r"^ref-(x|twitter|vimeo|youtube|tiktok|instagram)-(.+)$", vid or "")
+    if m:
+        plat, pid = m.group(1), m.group(2).split("__")[0]
+        if plat in ("x", "twitter"): return f"https://x.com/i/status/{pid}"
+        if plat == "vimeo": return f"https://vimeo.com/{pid}"
+        if plat == "youtube": return f"https://youtu.be/{pid}"
+        if plat == "tiktok": return f"https://www.tiktok.com/video/{pid}"
+    return ""
 EXCLUDE = {"paraform", "nen-cora-amirliz", "nen-earthflow"} | {v["id"] for v in VIDS if v.get("source") == "inspo"}  # videos NOT produced by Nen — never show in the client recommender/hooks (they DO show in the references browse tab + image search). "nen-cora-amirliz" = Nen's own WIP selects; reachable via its own lower-right "Cora selects" tab (a direct /api/video_frames call), kept out of the main library + client recommender.
 
 def _kind_source(e):
@@ -416,7 +430,7 @@ def api_image_search():
 def api_videos():
     """Full list of Nen videos for the browsable library (each links to its script)."""
     vs = [{"vid": v["id"], "brand": v["brand"], "broad": v["broad"], "fine": v.get("fine", ""),
-           "hero_sec": v.get("hero_sec", 1), "orig": URL_MAP.get(v["id"], "")} for v in VIDS if v["id"] not in EXCLUDE]
+           "hero_sec": v.get("hero_sec", 1), "orig": link_for(v["id"])} for v in VIDS if v["id"] not in EXCLUDE]
     vs.sort(key=lambda x: x["brand"].lower())
     return jsonify({"count": len(vs), "videos": vs})
 
@@ -552,7 +566,7 @@ def script():
         else:
             imgh = '<div class="r" style="opacity:.4;font-size:12px;color:#8a8a8a;padding:8px 0">↑ same shot holds</div>'
         rows.append(f'<div class="beat"><div class="l">{left}</div>{imgh}</div>')
-    orig = URL_MAP.get(vid, "")
+    orig = link_for(vid)
     origlink = f' &nbsp;·&nbsp; <a href="{orig}" target="_blank">original post ↗</a>' if orig else ""
     head = f"walkthrough · {len(rows)} beats · {len(segs)} spoken" if rows else "no coverage"
     html = f"""<!doctype html><html><head><meta charset="utf-8">
