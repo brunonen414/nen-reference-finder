@@ -544,7 +544,10 @@ def script():
     rows = []; _last_fid = None
     for _t, _pr, fid, fsec, left in beats:
         if fid and fid != _last_fid:
-            imgh = f'<div class="r"><img src="/img?id={esc(fid)}&w=560"><div class="cap">{fmt(fsec)}</div></div>'
+            imgh = (f'<div class="r"><img src="/img?id={esc(fid)}&w=560" draggable="true" '
+                    f"ondragstart=\"dragHD(event,'{esc(fid)}')\" onclick=\"zoomHD('{esc(fid)}')\" "
+                    f'style="cursor:zoom-in" title="click to enlarge · drag into a doc">'
+                    f'<div class="cap">{fmt(fsec)}</div></div>')
             _last_fid = fid
         else:
             imgh = '<div class="r" style="opacity:.4;font-size:12px;color:#8a8a8a;padding:8px 0">↑ same shot holds</div>'
@@ -560,7 +563,11 @@ def script():
 <h1>{esc(v['brand'])}</h1><p class="sub">{esc(logline)}</p>
 <div class="kicker" style="text-align:left">{head}{origlink}</div>
 <hr class="rule">{''.join(rows) if rows else '<p class="sub">No transcript available.</p>'}
-</div></body></html>"""
+</div><script>
+function zoomHD(id){{window.open('/img?id='+encodeURIComponent(id)+'&w=1100','_blank');}}
+function dragHD(e,id){{var hd=location.origin+'/img?id='+encodeURIComponent(id)+'&w=1100';
+  try{{e.dataTransfer.setData('text/uri-list',hd);e.dataTransfer.setData('text/html','<img src="'+hd+'">');e.dataTransfer.setData('text/plain',hd);}}catch(_){{}}}}
+</script></body></html>"""
     return Response(html, mimetype="text/html")
 
 @app.route("/unify")
