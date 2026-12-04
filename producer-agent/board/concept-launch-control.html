@@ -1,0 +1,311 @@
+<title>Concept Launch Control</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a producer's control board, read in a glance between edits
+   IDEA an edit-suite timeline: the film's scenes are clips on a track, open work sits on them as markers
+   PICTURE the scene track across the full width; clip width = amount of work, fill = share done, markers coloured by status
+   COLOUR white (night: near-black), ink, NEN teal leads, amber = waiting on someone, red = blocked
+   TYPE Geist 700 for titles and figures, Geist for text
+   LAYOUT laptop: title + countdown row, full-width track, then tasks (wide) beside crew + messages; phone: title, track, messages, crew, tasks */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1113);--panel:light-dark(#f4f6f6,#161a1d);--line:light-dark(#dde3e3,#2a3034);--ink:light-dark(#0f1416,#eef2f2);--mute:light-dark(#5b6669,#9aa6a9);--teal:light-dark(#0b8a80,#35c9bb);--teal-soft:light-dark(#d9f1ee,#123532);--amber:light-dark(#b86f00,#f2b233);--amber-soft:light-dark(#fbeccd,#3a2c10);--red:light-dark(#c8343a,#ff6b6b);--red-soft:light-dark(#f8dada,#3c1718);--grey:light-dark(#9aa5a8,#5f6a6e);--clip:light-dark(#e9eeee,#1f2528)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Geist,system-ui,-apple-system,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4.4vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:700}
+h2{font-size:19px;letter-spacing:-.01em;margin:0 0 10px;font-weight:600}
+a{color:var(--teal)}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end}
+.sub{color:var(--mute);margin:8px 0 0;max-width:70ch}
+.figs{display:flex;gap:28px;flex-wrap:wrap}
+.fig b{display:block;font-size:clamp(28px,3.6vw,40px);line-height:1;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
+.fig span{font-size:13px;color:var(--mute);white-space:nowrap}
+.fig.hot b{color:var(--teal)}
+.links{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:14px}
+.note{font-size:13px;color:var(--mute)}
+.track{display:flex;flex-wrap:wrap;gap:4px;margin-top:22px;align-items:stretch}
+.clip{flex:1 1 132px;background:var(--clip);border:1px solid var(--line);border-radius:6px;padding:10px 10px 8px;position:relative;overflow:hidden;cursor:pointer;text-align:left;font:inherit;color:inherit;min-height:104px;display:flex;flex-direction:column;gap:4px}
+.clip:hover{border-color:var(--teal)}
+.clip[aria-pressed=true]{outline:2px solid var(--teal);outline-offset:1px}
+.clip .fill{position:absolute;left:0;bottom:0;top:0;background:var(--teal-soft);z-index:0}
+.clip>*:not(.fill){position:relative;z-index:1}
+.clip .nm{font-weight:600;font-size:14px;line-height:1.2}
+.clip .ct{font-size:13px;color:var(--mute);white-space:nowrap}
+.mk{display:flex;flex-wrap:wrap;gap:3px;margin-top:auto}
+.mk i{width:10px;height:10px;border-radius:2px;display:block}
+.s-todo{background:var(--grey)}.s-doing{background:var(--teal)}.s-waiting{background:var(--amber)}.s-blocked{background:var(--red)}.s-done{background:var(--ink);opacity:.25}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px;font-size:13px;color:var(--mute)}
+.legend i{width:10px;height:10px;border-radius:2px;display:inline-block;margin-right:5px;vertical-align:-1px}
+.main{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:28px;align-items:start}
+.bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:12px}
+.chip{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:5px 11px;font:inherit;font-size:13px;cursor:pointer;min-height:32px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grp{margin-bottom:18px}
+.grp h3{font-size:14px;font-weight:600;margin:0 0 6px;display:flex;gap:8px;align-items:center}
+.grp h3 .n{color:var(--mute);font-weight:400}
+.task{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;padding:10px 0;border-top:1px solid var(--line);align-items:start}
+.task .tt{font-weight:500}
+.task .meta{font-size:13px;color:var(--mute);display:flex;flex-wrap:wrap;gap:2px 10px}
+.task .nt{font-size:14px;color:var(--mute);grid-column:2/4}
+.task .due{font-size:13px;white-space:nowrap;color:var(--mute)}
+.task .due.late{color:var(--red);font-weight:600}
+.pri{color:var(--red);font-weight:600}
+select.st{appearance:none;width:auto;border:1px solid transparent;border-radius:4px;font:inherit;font-size:12px;font-weight:600;padding:3px 8px;cursor:pointer;color:light-dark(#fff,#0e1113);min-height:26px}
+select.st.s-todo{background:var(--clip);color:var(--ink);border-color:var(--line)}
+select.st.s-done{background:transparent;color:var(--mute);border-color:var(--line);opacity:1}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:18px}
+.agent{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;padding:10px 0;border-top:1px solid var(--line)}
+.agent:first-of-type{border-top:0;padding-top:0}
+.dot{width:10px;height:10px;border-radius:50%;margin-top:6px}
+.agent .an{font-weight:600;overflow-wrap:anywhere}
+.agent .aj,.agent .ar,.agent .as{grid-column:2;font-size:13px;color:var(--mute)}
+.agent .ar{color:var(--ink);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.tag{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:4px;padding:0 6px;margin-left:6px;color:var(--mute);font-weight:400}
+form{display:grid;gap:8px}
+label{font-size:13px;color:var(--mute)}
+select,textarea,input{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;width:100%}
+textarea{min-height:76px;resize:vertical}
+button.go{background:var(--teal);color:#fff;border:0;border-radius:6px;padding:10px 14px;font:inherit;font-weight:600;cursor:pointer;min-height:44px}
+button.go:disabled{opacity:.5;cursor:default}
+.msg{padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+.msg .mh{font-size:13px;color:var(--mute);display:flex;justify-content:space-between;gap:8px}
+.msg .rp{margin-top:4px;padding-left:10px;border-left:2px solid var(--teal);color:var(--ink)}
+.pill{font-size:12px;font-weight:600;border-radius:4px;padding:0 6px;white-space:nowrap}
+.p-queued{background:var(--amber-soft);color:var(--amber)}.p-sent{background:var(--teal-soft);color:var(--teal)}.p-answered{background:var(--ink);color:var(--bg)}
+.dec{padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+.dec:first-of-type{border-top:0}
+.log{font-size:14px}
+.log div{padding:5px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px}
+.log time{color:var(--mute);font-size:13px;white-space:nowrap}
+.empty{color:var(--mute);font-size:14px;padding:8px 0}
+details summary{cursor:pointer;font-weight:600;font-size:14px;margin:6px 0}
+#status{font-size:13px;color:var(--mute)}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}.side{order:-1}}
+@media(max-width:640px){.top{grid-template-columns:minmax(0,1fr)}.track{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.clip{min-height:88px}}
+</style>
+
+<div class="band"><div class="wrap">
+  <div class="top">
+    <div>
+      <h1 id="title">Concept launch film</h1>
+      <p class="sub" id="summary">Loading the board…</p>
+    </div>
+    <div class="figs" id="figs"></div>
+  </div>
+  <div class="links" id="links"></div>
+  <div class="track" id="track" aria-label="Scenes in cut order"></div>
+  <div class="legend"><span><i class="s-doing"></i>In progress</span><span><i class="s-waiting"></i>Waiting on someone</span><span><i class="s-blocked"></i>Blocked</span><span><i class="s-todo"></i>To do</span><span id="status"></span></div>
+</div></div>
+
+<div class="band" style="padding-top:0"><div class="wrap main">
+  <section>
+    <div class="bar" id="owners"></div>
+    <div id="tasks"></div>
+    <details id="addbox"><summary>Add a task</summary>
+      <form id="addform">
+        <input id="add-title" placeholder="What needs doing" required>
+        <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px">
+          <select id="add-scene"></select>
+          <input id="add-owner" placeholder="Owner (e.g. Bruno)">
+        </div>
+        <button class="go" type="submit">Add task</button>
+      </form>
+    </details>
+  </section>
+  <aside class="side">
+    <div class="panel">
+      <h2>Message your agents</h2>
+      <form id="msgform">
+        <label for="msg-to">To</label>
+        <select id="msg-to"></select>
+        <label for="msg-text">Message</label>
+        <textarea id="msg-text" placeholder="e.g. Render the Operator mouth pass at 4K and drop it in the Concept folder" required></textarea>
+        <button class="go" type="submit" id="msg-send">Queue message</button>
+        <div class="note">Your producer session on your Mac picks these up and delivers them the next time it checks the board.</div>
+      </form>
+      <div id="msgs"></div>
+    </div>
+    <div class="panel">
+      <h2>Crew</h2>
+      <div id="agents"></div>
+    </div>
+    <div class="panel">
+      <h2>Open decisions</h2>
+      <div id="decisions"></div>
+    </div>
+    <div class="panel">
+      <h2>Activity</h2>
+      <div class="log" id="log"></div>
+    </div>
+  </aside>
+</div></div>
+
+<script>
+{
+const S={project:null,tasks:[],agents:[],inbox:[],decisions:[],log:[]};
+let db=null,canWrite=true,sceneFilter=null,ownerFilter='All';
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl=u=>typeof u==='string'&&u.startsWith('https://')?u:'';
+const STATUS=['doing','waiting','blocked','todo','done'];
+const SLABEL={doing:'In progress',waiting:'Waiting on someone',blocked:'Blocked',todo:'To do',done:'Done'};
+const PRI={high:0,med:1,low:2};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const dayDiff=(a,b)=>Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/864e5);
+const fmtDay=s=>{if(!s)return'';const d=new Date(s+'T12:00:00');return d.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})};
+const ago=iso=>{if(!iso)return'never';const m=Math.round((Date.now()-new Date(iso))/6e4);if(isNaN(m))return'';if(m<1)return'just now';if(m<60)return m+'m ago';const h=Math.round(m/60);if(h<24)return h+'h ago';return Math.round(h/24)+'d ago'};
+const scenes=()=>{const sc=(S.project&&Array.isArray(S.project.scenes))?S.project.scenes.slice():[];if(S.tasks.some(t=>!sc.find(s=>s.id===t.scene)))sc.push({id:'general',name:'Whole film'});return sc};
+
+function renderTop(){
+  const p=S.project;
+  if(!p){$('summary').textContent=S.loaded?'Nothing on the board yet. Your producer session fills it on its first sync.':'Loading the board…';return}
+  $('title').textContent=p.name||'Concept launch film';
+  $('summary').textContent=p.summary||'';
+  const t=today(),open=S.tasks.filter(x=>x.status!=='done');
+  const days=p.launch_date?dayDiff(t,p.launch_date):null;
+  const figs=[];
+  if(days!==null)figs.push(`<div class="fig hot"><b>${days>0?days+' days':days===0?'Today':'Launched'}</b><span>to launch, ${esc(fmtDay(p.launch_date))}</span></div>`);
+  figs.push(`<div class="fig"><b>${open.length}</b><span>open tasks</span></div>`);
+  figs.push(`<div class="fig"><b>${open.filter(x=>x.status==='waiting'||x.status==='blocked').length}</b><span>waiting or blocked</span></div>`);
+  if(p.next_deadline&&p.next_deadline.label)figs.push(`<div class="fig"><b style="font-size:clamp(20px,2.4vw,26px)">${esc(fmtDay(p.next_deadline.date))}</b><span>${esc(p.next_deadline.label)}</span></div>`);
+  $('figs').innerHTML=figs.join('');
+  $('links').innerHTML=(p.links||[]).filter(l=>safeUrl(l.url)).map(l=>`<a href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join('');
+  $('status').textContent=p.last_sync?'Producer last synced '+ago(p.last_sync):'';
+}
+
+function renderTrack(){
+  const sc=scenes();
+  if(!sc.length){$('track').innerHTML='';return}
+  $('track').innerHTML=sc.map(s=>{
+    const ts=S.tasks.filter(t=>(t.scene||'general')===s.id);
+    const done=ts.filter(t=>t.status==='done').length;
+    const pct=ts.length?Math.round(done/ts.length*100):0;
+    const open=ts.filter(t=>t.status!=='done').sort((a,b)=>STATUS.indexOf(a.status)-STATUS.indexOf(b.status));
+    return `<button class="clip" style="flex-grow:${Math.max(1,ts.length)}" data-scene="${esc(s.id)}" aria-pressed="${sceneFilter===s.id}" title="${esc(s.summary||s.name)}">
+      <span class="fill" style="width:${pct}%"></span>
+      <span class="nm">${esc(s.name)}</span>
+      <span class="ct">${ts.length?done+' of '+ts.length+' done':'No tasks'}</span>
+      <span class="mk">${open.map(t=>`<i class="s-${esc(t.status)}" title="${esc(t.title)}"></i>`).join('')}</span>
+    </button>`}).join('');
+}
+
+function renderOwners(){
+  const owners=['All',...new Set(S.tasks.map(t=>t.owner||'Unassigned'))];
+  $('owners').innerHTML=owners.map(o=>`<button class="chip" data-owner="${esc(o)}" aria-pressed="${ownerFilter===o}">${esc(o)}</button>`).join('')+(sceneFilter?`<button class="chip" data-clear="1">Scene: ${esc((scenes().find(s=>s.id===sceneFilter)||{}).name||sceneFilter)} ✕</button>`:'');
+}
+
+function taskRow(t){
+  const late=t.due&&t.status!=='done'&&t.due<today();
+  const sc=scenes().find(s=>s.id===(t.scene||'general'));
+  const src=safeUrl(t.source);
+  const agent=t.agent?S.agents.find(a=>a.id===t.agent):null;
+  return `<div class="task">
+    <select class="st s-${esc(t.status)}" data-id="${esc(t.id)}" aria-label="Status" ${canWrite?'':'disabled'}>${STATUS.map(s=>`<option value="${s}" ${s===t.status?'selected':''}>${SLABEL[s]}</option>`).join('')}</select>
+    <div><div class="tt">${t.priority==='high'&&t.status!=='done'?'<span class="pri">● </span>':''}${esc(t.title)}</div>
+      <div class="meta"><span>${esc(t.owner||'Unassigned')}</span>${sc?`<span>${esc(sc.name)}</span>`:''}${t.waiting_on?`<span>waiting on ${esc(t.waiting_on)}</span>`:''}${agent?`<span>agent: ${esc(agent.name)}</span>`:''}${src?`<a href="${esc(src)}" target="_blank" rel="noopener">source</a>`:''}</div></div>
+    <div class="due ${late?'late':''}">${t.due?esc(fmtDay(t.due)):''}</div>
+    ${t.notes?`<div class="nt">${esc(t.notes)}</div>`:''}
+  </div>`;
+}
+
+function renderTasks(){
+  let ts=S.tasks.slice();
+  if(sceneFilter)ts=ts.filter(t=>(t.scene||'general')===sceneFilter);
+  if(ownerFilter!=='All')ts=ts.filter(t=>(t.owner||'Unassigned')===ownerFilter);
+  ts.sort((a,b)=>(PRI[a.priority]??1)-(PRI[b.priority]??1)||String(a.due||'9').localeCompare(String(b.due||'9')));
+  if(!S.tasks.length){$('tasks').innerHTML=`<div class="empty">${S.loaded?'No tasks yet.':'Loading tasks…'}</div>`;return}
+  $('tasks').innerHTML=STATUS.map(st=>{
+    const g=ts.filter(t=>t.status===st);
+    if(!g.length)return'';
+    const body=g.map(taskRow).join('');
+    if(st==='done')return`<details class="grp"><summary>Done <span class="note">${g.length}</span></summary>${body}</details>`;
+    return`<div class="grp"><h3><i class="dot s-${st}" style="margin:0;width:9px;height:9px"></i>${SLABEL[st]} <span class="n">${g.length}</span></h3>${body}</div>`;
+  }).join('')||'<div class="empty">Nothing matches this filter.</div>';
+  $('add-scene').innerHTML=scenes().map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('')||'<option value="general">Whole film</option>';
+}
+
+function renderAgents(){
+  const dotc={working:'var(--teal)',waiting:'var(--amber)',blocked:'var(--red)',idle:'var(--grey)',done:'var(--ink)',unknown:'var(--grey)'};
+  $('agents').innerHTML=S.agents.length?S.agents.slice().sort((a,b)=>String(a.name).localeCompare(String(b.name))).map(a=>{
+    const task=a.current_task?S.tasks.find(t=>t.id===a.current_task):null;
+    const out=safeUrl(a.output_link);
+    return `<div class="agent"><i class="dot" style="background:${dotc[a.status]||dotc.unknown}"></i>
+      <div class="an">${esc(a.name)}${a.skill?`<span class="tag">${esc(a.skill)}</span>`:''}</div>
+      <div class="aj">${esc(a.job||'Job not known yet')}${task?' · on: '+esc(task.title):''}</div>
+      ${a.last_report?`<div class="ar">${esc(a.last_report)}</div>`:''}
+      <div class="as">${esc(a.status||'unknown')} · last heard ${esc(ago(a.last_seen))}${out?` · <a href="${esc(out)}" target="_blank" rel="noopener">latest output</a>`:''}</div></div>`}).join('')
+    :`<div class="empty">No agents on the board yet. In your producer session, say “check on my agents” and it will list every session running on your Mac here.</div>`;
+  const cur=$('msg-to').value;
+  $('msg-to').innerHTML=`<option value="manager">Producer (manager)</option><option value="all">All agents</option>`+S.agents.map(a=>`<option value="${esc(a.id)}">${esc(a.name)}</option>`).join('');
+  if(cur)$('msg-to').value=cur;
+}
+
+function renderMsgs(){
+  $('msgs').innerHTML=S.inbox.length?S.inbox.map(m=>`<div class="msg"><div class="mh"><span>To ${esc(m.to_name||m.to)} · ${esc(ago(m.created_at))}</span><span class="pill p-${esc(m.status)}">${esc(m.status)}</span></div>
+    <div>${esc(m.text)}</div>${m.reply?`<div class="rp">${esc(m.reply)}</div>`:''}</div>`).join(''):'';
+}
+
+function renderDecisions(){
+  const open=S.decisions.filter(d=>d.status!=='decided');
+  $('decisions').innerHTML=open.length?open.map(d=>`<div class="dec"><div style="font-weight:500">${esc(d.question)}</div><div class="note">${esc(d.options||'')}${d.owner?' · '+esc(d.owner):''}</div></div>`).join(''):'<div class="empty">Nothing waiting on a decision.</div>';
+}
+
+function renderLog(){
+  const rows=S.log.flatMap(d=>(Array.isArray(d.entries)?d.entries:[]).map(e=>({...e,date:d.date}))).sort((a,b)=>String(b.t).localeCompare(String(a.t))).slice(0,14);
+  const when=iso=>{const d=new Date(iso),n=new Date();return isNaN(d)?'':d.toDateString()===n.toDateString()?ago(iso):d.toLocaleDateString(undefined,{month:'short',day:'numeric'})};
+  $('log').innerHTML=rows.length?rows.map(e=>`<div><time>${esc(when(e.t))}</time><span><b style="font-weight:600">${esc(e.who||'')}</b> ${esc(e.what||'')}</span></div>`).join(''):'<div class="empty" style="border:0">No activity yet.</div>';
+}
+
+function renderAll(){renderTop();renderTrack();renderOwners();renderTasks();renderAgents();renderMsgs();renderDecisions();renderLog()}
+
+document.addEventListener('click',e=>{
+  const c=e.target.closest('.clip');if(c){sceneFilter=sceneFilter===c.dataset.scene?null:c.dataset.scene;renderTrack();renderOwners();renderTasks();return}
+  const o=e.target.closest('[data-owner]');if(o){ownerFilter=o.dataset.owner;renderOwners();renderTasks();return}
+  if(e.target.closest('[data-clear]')){sceneFilter=null;renderTrack();renderOwners();renderTasks()}
+});
+document.addEventListener('change',async e=>{
+  const s=e.target.closest('select.st');if(!s||!db)return;
+  s.disabled=true;
+  try{await db.doc('tasks/'+s.dataset.id).update({status:s.value,updated_at:new Date().toISOString(),updated_by:'board'})}
+  catch(err){s.disabled=false;$('status').textContent='Could not save that change.'}
+});
+$('msgform').addEventListener('submit',async e=>{
+  e.preventDefault();if(!db)return;
+  const to=$('msg-to').value,text=$('msg-text').value.trim();if(!text)return;
+  const a=S.agents.find(x=>x.id===to);
+  const to_name=to==='all'?'All agents':to==='manager'?'Producer':(a?a.name:to);
+  $('msg-send').disabled=true;
+  try{await db.collection('inbox').add({to,to_name,text,status:'queued',created_at:new Date().toISOString(),from:'board'});$('msg-text').value=''}
+  catch(err){$('status').textContent='Message not saved. Try again.'}
+  $('msg-send').disabled=false;
+});
+$('addform').addEventListener('submit',async e=>{
+  e.preventDefault();if(!db)return;
+  const title=$('add-title').value.trim();if(!title)return;
+  const id='b'+Date.now().toString(36);
+  try{await db.doc('tasks/'+id).set({id,title,scene:$('add-scene').value||'general',owner:$('add-owner').value.trim()||'Bruno',status:'todo',priority:'med',due:'',notes:'',source:'',waiting_on:'',created_at:new Date().toISOString(),updated_by:'board'});$('add-title').value='';$('add-owner').value=''}
+  catch(err){$('status').textContent='Task not saved. Try again.'}
+});
+
+renderAll();
+(async()=>{
+  const timer=setTimeout(()=>{if(!S.loaded){S.loaded=true;$('status').textContent='Board data can’t be reached right now.';renderAll()}},10000);
+  try{db=await window.claude?.use?.('db')}catch(e){db=null}
+  if(!db){clearTimeout(timer);S.loaded=true;$('summary').textContent='Open this board on claude.ai to see live data.';['msgform','addform'].forEach(id=>$(id).querySelectorAll('button,textarea,select,input').forEach(x=>x.disabled=true));renderAll();return}
+  try{const u=await window.claude.use('user');const w=u?await u.can('data.write'):null;if(w===false){canWrite=false;['msgform','addform'].forEach(id=>$(id).querySelectorAll('button,textarea,select,input').forEach(x=>x.disabled=true))}}catch(e){}
+  const done=()=>{clearTimeout(timer);S.loaded=true};
+  const fail=()=>{done();$('status').textContent='Live updates stopped. Reopen the board to refresh.'};
+  const ids=snap=>snap.docs.map(d=>({id:d.id,...d.data()}));
+  db.doc('meta/project').onSnapshot(s=>{if(!s.metadata.fromCache)done();S.project=s.exists?s.data():null;renderAll()},fail);
+  db.collection('tasks').onSnapshot(s=>{if(!s.metadata.fromCache)done();S.tasks=ids(s);renderAll()},fail);
+  db.collection('agents').onSnapshot(s=>{S.agents=ids(s);renderAgents();renderTasks()},fail);
+  db.collection('inbox').orderBy('created_at','desc').limit(20).onSnapshot(s=>{S.inbox=ids(s);renderMsgs()},fail);
+  db.collection('decisions').onSnapshot(s=>{S.decisions=ids(s);renderDecisions()},fail);
+  db.collection('log').orderBy('date','desc').limit(3).onSnapshot(s=>{S.log=ids(s);renderLog()},fail);
+})();
+}
+</script>
