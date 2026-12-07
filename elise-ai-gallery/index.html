@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Gallery</title>
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="assets/style.css">
+  <script src="config.js"></script>
+  <!-- Written by build.sh. Missing until the first build; the page shows an empty state. -->
+  <script src="photos.js"></script>
+</head>
+<body>
+  <a class="skip" href="#gallery">Skip to photos</a>
+
+  <!-- Cover -->
+  <header class="cover" id="top">
+    <div class="cover__media" aria-hidden="true">
+      <img class="cover__img" alt="" decoding="async" fetchpriority="high">
+    </div>
+    <div class="cover__shade" aria-hidden="true"></div>
+
+    <div class="cover__inner">
+      <p class="eyebrow cover__eyebrow">Event Gallery</p>
+      <h1 class="cover__title" data-bind="title"></h1>
+      <span class="cover__rule" aria-hidden="true"></span>
+      <p class="cover__date" data-bind="date"></p>
+      <a class="btn btn--light cover__cta" href="#gallery">View Gallery</a>
+    </div>
+
+    <div class="cover__foot">
+      <p class="eyebrow" data-bind="credit"></p>
+      <p class="eyebrow" data-bind="count"></p>
+    </div>
+  </header>
+
+  <!-- Sticky bar -->
+  <nav class="bar" aria-label="Gallery">
+    <div class="bar__inner">
+      <a class="bar__title" href="#top" data-bind="title"></a>
+      <div class="bar__meta">
+        <span class="eyebrow bar__date" data-bind="date"></span>
+        <span class="eyebrow bar__count" data-bind="count"></span>
+        <a class="btn btn--dark bar__download" data-bind="zip" hidden>Download All</a>
+      </div>
+    </div>
+  </nav>
+
+  <main id="gallery" tabindex="-1">
+    <p class="note" data-bind="note" hidden></p>
+    <div class="grid" aria-label="Photographs"></div>
+
+    <div class="empty" hidden>
+      <p class="eyebrow">No photographs yet</p>
+      <p class="empty__text">Run <code>./build.sh</code> in this folder to pull your favorites from Apple&nbsp;Photos, then refresh.</p>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <p class="foot__title" data-bind="title"></p>
+    <p class="eyebrow" data-bind="date"></p>
+    <p class="eyebrow foot__credit" data-bind="credit"></p>
+    <a class="foot__top eyebrow" href="#top">Back to top</a>
+  </footer>
+
+  <!-- Lightbox -->
+  <div class="lb" role="dialog" aria-modal="true" aria-label="Photo viewer" hidden>
+    <div class="lb__top">
+      <p class="lb__count eyebrow" aria-live="polite"></p>
+      <div class="lb__actions">
+        <a class="lb__action eyebrow lb__download" download>Download</a>
+        <button class="lb__action lb__close" type="button" aria-label="Close">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="lb__stage">
+      <img class="lb__img" alt="">
+    </div>
+    <button class="lb__nav lb__nav--prev" type="button" aria-label="Previous photo">
+      <svg viewBox="0 0 24 48" aria-hidden="true"><path d="M18 4L6 24l12 20"/></svg>
+    </button>
+    <button class="lb__nav lb__nav--next" type="button" aria-label="Next photo">
+      <svg viewBox="0 0 24 48" aria-hidden="true"><path d="M6 4l12 20L6 44"/></svg>
+    </button>
+  </div>
+
+  <script src="assets/gallery.js"></script>
+</body>
+</html>
