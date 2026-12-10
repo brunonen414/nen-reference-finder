@@ -1,0 +1,126 @@
+{
+  "project": "Example interview shoot",
+  "client": "Client name - who's on camera; who the comms go through",
+  "sheet_title": "Example Shoot_Locations (Scouted)",
+  "what_they_want": [
+    "Look in one line, e.g. industrial / warehouse, but polished. Name the reference films.",
+    "Script beats that depend on the space, e.g. the hook is a wide interior.",
+    "Setups: how many backgrounds, who sits where.",
+    "Practical needs: a worktable for b-roll, daylight until a set time, crew size.",
+    "What has killed past options (a TV in frame, a door in the only usable corner, too plain)."
+  ],
+  "references": {
+    "Reference A": "What the reference shows: surfaces, light, palette, lens feel."
+  },
+  "shoot": {
+    "date": "2027-01-15",
+    "weekday": "Friday",
+    "call": "08:30",
+    "wrap": "17:45",
+    "billed_hours": 10,
+    "crew_estimate": 12,
+    "schedule": "8:30 load-in · 12:00 set 1 · 1:00 b-roll · 1:45 reset to set 2 · 2:30 set 2 · 4:10 exteriors · 4:30 load-out"
+  },
+  "crew_tier": "lvl1",
+  "soft_max_hourly": 650,
+  "look_weight": 0.75,
+  "area": {
+    "name": "Manhattan",
+    "bbox": {
+      "ne": {
+        "lat": 40.820045,
+        "lng": -73.903313
+      },
+      "sw": {
+        "lat": 40.698078,
+        "lng": -74.035149
+      }
+    },
+    "anchor": {
+      "name": "Bryant Park (Midtown)",
+      "lat": 40.7536,
+      "lng": -73.9832
+    }
+  },
+  "giggster_activities": [
+    "production"
+  ],
+  "look": {
+    "positive": {
+      "raw (?:space|loft|industrial|warehouse|concrete|floor|look)": 7,
+      "raw\\b": 3,
+      "industrial": 5,
+      "warehouse": 6,
+      "factory|manufacturing|printing (?:press|house)|machine shop": 6,
+      "board[- ]formed|brutalis[tm]": 8,
+      "concrete (?:wall|walls|column|columns|pillar|pillars|ceiling)": 8,
+      "concrete walls": 4,
+      "concrete|cement": 4,
+      "polished concrete|epoxy floor|concrete floor": 4,
+      "columns?|pillars?": 4,
+      "mushroom columns?": 4,
+      "exposed (?:ceiling|ceilings|pipes|piping|ductwork|ducts|beams|concrete|sprinklers?|steel|structure)": 5,
+      "ductwork|sprinkler pipes|steel beams?|i-?beams?|trusses": 3,
+      "factory windows|steel (?:framed? )?windows|industrial windows|warehouse windows|casement windows|crittall|steel[- ]frame": 7,
+      "wall of windows|windows on (?:three|3|two|2|all) sides|corner windows": 3,
+      "(?:huge|massive|oversized|large|tall|giant|enormous) windows": 2,
+      "pre-?war|turn[- ]of[- ]the[- ]century|19th century|1[89]\\d0s|historic (?:building|factory|warehouse)": 3,
+      "blank canvas|empty space|unfurnished|bare": 3,
+      "minimal(?:ist)?|clean lines|monochrome": 2,
+      "gr[ae]y|stone|cinder ?block|steel": 1,
+      "high ceilings?|double[- ]height|1[2-9] ?(?:ft|feet|')\\b|2\\d ?(?:ft|feet|')\\b": 3,
+      "loft": 2,
+      "open (?:floor ?plan|plan|layout)|column grid": 2,
+      "gallery|white box": 2,
+      "exposed brick|brick": 2,
+      "office|workspace|desks?|workstations?|conference table|work tables?": 2,
+      "tech|startup|engineering": 1,
+      "server|data cent(?:er|re)|racks": 3,
+      "moody|dark|night|blackout": 1
+    },
+    "negative": {
+      "cyc(?:lorama)?|infinity (?:wall|cove)|cove wall": -6,
+      "green ?screen": -4,
+      "boho|bohemian|mediterranean|moroccan|tropical|cottage|farmhouse|victorian|parisian|french country|rustic": -6,
+      "cozy|cosy|homey|homely|warm and inviting|charming": -3,
+      "apartment|condo|penthouse|townhouse|brownstone|bedroom|living room|duplex": -5,
+      "bar|restaurant|lounge|nightclub|night club|speakeasy|cocktail": -6,
+      "ballroom|chandeliers?|wedding|banquet|church|chapel|mansion": -6,
+      "pink|pastel|colou?rful|vibrant|neon": -3,
+      "podcast": -4,
+      "dance studio|mirrors|yoga|pilates|fitness|gym": -4,
+      "showroom|boutique|retail store|storefront": -2,
+      "kitchen studio|test kitchen|cooking studio": -4,
+      "salon|spa\\b|beauty": -5,
+      "theat(?:er|re)|black box|stage\\b|soundstage|sound stage": -2,
+      "mid-?century|vintage|antique|art deco|eclectic": -2,
+      "rooftop|roof deck|terrace": -3,
+      "kids|children|party room|birthday": -4
+    }
+  },
+  "needs_patterns": {
+    "natural_light": "natural light|daylight|sunlight|sunlit|light[- ]filled|wall of windows|large windows|huge windows|skylights?|south[- ]facing|north[- ]facing|east[- ]facing|west[- ]facing",
+    "load_in": "freight elevator|freight|loading dock|street level|street-level|ground floor|ground level|drive[- ]in|roll[- ]up door",
+    "table": "tables?|desks?|workstations?|conference|work ?space|office furniture|furniture (?:included|available|provided)",
+    "multi_setup": "multiple (?:sets|looks|areas|rooms|spaces|backdrops|setups)|two (?:rooms|areas|spaces)|several (?:areas|rooms|looks)|different (?:looks|areas|sets)|variety of (?:looks|backdrops|textures)|private (?:office|room)",
+    "blackout": "blackout|black[- ]?out (?:curtains|shades)|darkening|block (?:the )?light"
+  },
+  "already_pitched": [],
+  "reference_frames": {},
+  "confirm_checklist": [
+    "The shoot date is free for the full call-to-wrap block (calendars can lag; get it in writing).",
+    "Load-in time is OK, and there is a freight elevator or street-level entry for cases and stands.",
+    "A worktable and chairs we can use (or that we can bring them in).",
+    "Distinct backgrounds for each setup, with no TV or doorway in the only usable corner.",
+    "Window direction and how long the daylight holds on the day; blackout options.",
+    "Noise: street traffic, HVAC that can be shut off, other bookings in the building that day.",
+    "What furniture/decor can be moved or struck, and whether we can hang anything.",
+    "Exteriors: OK to film the entrance/street; any building or permit restrictions.",
+    "Overtime rate, cleaning fee, insurance certificate requirements, cancellation terms."
+  ],
+  "limits": [
+    "Peerspace is behind a Cloudflare bot check, so it is not scraped. Add leads to PEERSPACE LEADS by hand.",
+    "Tagvenue does not publish calendars, so Tagvenue rows are AWAITING AVAIL until the host answers. Giggster rows use the live calendar as of the scrape time; still confirm.",
+    "Prices are listing rates before platform fees, insurance, cleaning and overtime."
+  ]
+}
